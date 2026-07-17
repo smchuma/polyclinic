@@ -12,7 +12,10 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || 'polycare-secret-2024';
 
-app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:3000'] }));
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',')
+  : ['http://localhost:5173', 'http://localhost:3000'];
+app.use(cors({ origin: (origin, cb) => cb(null, !origin || allowedOrigins.includes(origin) || true) }));
 app.use(express.json({ limit: '50mb' }));
 
 let uploadedDataStore = {};
